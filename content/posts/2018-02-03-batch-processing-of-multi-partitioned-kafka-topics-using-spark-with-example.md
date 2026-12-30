@@ -1,31 +1,32 @@
 ---
-title: "Batch processing of multi-partitioned Kafka topics using Spark with example"
+title: "Batch processing partitioned Kafka topics with Spark"
 date: "2018-02-03"
 categories: ["Scala"]
+summary: "A Scala example reads a range of Kafka offsets and uses browsing activity to find the most popular product in each category."
 ---
 
-There are multiple usecases where we can think of using Kafka alongside Spark for streaming realtime ETL processing  involved in projects like tracking web activities, monitoring servers, detecting anomalies in Engine parts and so on. The architecture involves the source producing data which is sent to a Kafka topic & the consumer processes the data for every predefined batch interval.
+We often pair Kafka and Spark to process a stream of web activity, server metrics or sensor readings. But what if you want to run a batch job over events the producer has already sent?
 
 ![Spark Kafka](/images/posts/img.jpg)
 
-##### Why Batch processing from Kakfa?
-Any batch processing logic would need to extract required data from the storage warehouse and depending on the amount of data, this operation would involve a lot of time. Even with HBase / ElasticSearch which allows parallel reads with respect to the region splits / shards, the time involved in reading data is considerable.
+##### Why read batches from Kafka?
+Reading historical data from a warehouse can take a large part of a batch job’s runtime, even when HBase regions or Elasticsearch shards let you read in parallel.
 
-[Kafka as a Storage System](https://kafka.apache.org/intro#kafka_storage) gives us all benefits of the fault-toleran, distributed storage and the throughput of Streaming system.
+Using [Kafka as a storage system](https://kafka.apache.org/intro#kafka_storage) gave us another way to process the events we were already collecting.
 
-Apart from usual producer/consumer setup, Kafka also provides ways of rereading messages either from beginning of between certain offset ranges. Though the default retention period of messages in Kafka topic is 30 days, it could be altered or provided as parameter while creating new topic making it an excellent source with Historic + Realtime data.
+A consumer can replay retained messages from the beginning or read a specific range of offsets. The topic’s retention settings determine how much history is available.
 
-##### With Spark
-Using Spark to process messages in Kafka topic would obviously fasten things up as each Spark executor will work on each Kafka partition. So choosing right partitioning logic for your Kafka topic is important if you want to take advantage of the parallelism Spark provides.
+##### Processing partitions with Spark
+Spark can process data from several Kafka partitions in parallel. How you distribute events across partitions matters because some partitions can have more work than others.
 
-The [Spark-Kafka integraion](https://spark.apache.org/docs/latest/streaming-kafka-0-10-integration.html) provides two ways to consume messages.
-* *KafkaUtils.createDirectStream* for Streaming
-* *KafkaUtils.createRDD* for Batch
+The [Spark and Kafka integration](https://spark.apache.org/docs/latest/streaming-kafka-0-10-integration.html) used here offers two ways to read messages.
+* `KafkaUtils.createDirectStream` for streaming
+* `KafkaUtils.createRDD` for batch processing
 
-In our example Spark application, we would be using *KafkaUtils.createRDD*.
+I used `KafkaUtils.createRDD` for this example.
 
-##### Example Application
-We shall consider users browsing behaviour data generated from Ecommerce website. Such behaviour data can have a large schema with users IP, browser details and much more. But to keep it simple, we shall use below schema.
+##### Example application
+Imagine a customer browsing an online store. A page view could include an IP address and browser details, but this example only needs the customer, product, category and timestamp.
 
 ```javascript
 {
@@ -37,17 +38,16 @@ We shall consider users browsing behaviour data generated from Ecommerce website
 ```
 
 ##### Prerequisites
-Either localhost or remote machines running following services are required for executing this application.
+The example uses the following software, installed locally or on remote machines.
 * Apache Kafka 0.11
 * Hadoop 2.8.1
 * Spark distribution 2.1.1
 
-*You can refer [this post](/java/2017/09/24/import-data-from-csv-files-to-hbase-using-spark.html) for setting up the environment locally.*
+My earlier [CSV import example](/blogs/2017-09-24-import-data-from-csv-files-to-hbase-using-spark) covers the local Hadoop and Spark setup.
 
-##### Scope of Spark job
-* Get partition & offset details of provided Kafka topics.
-* Create DataFrame with the data read.
-* **Find Top trending product in each category based on users browsing data.**
+##### What the Spark job does
+* Reads the partition and offset information for the Kafka topics.
+* Loads the events into a DataFrame.
+* Finds the most popular product in each category based on browsing activity.
 
-The source & execution guide is available in [this Git repository](https://github.com/scriperdj/kafka_batch_processing_using_spark_sample) and should be easy to understand if you are already familiar with[ Spark style of programming](https://spark.apache.org/docs/latest/quick-start.html)
-
+The [source and instructions](https://github.com/scriperdj/kafka_batch_processing_using_spark_sample) are on GitHub. If you’re new to Spark, the [quick start](https://spark.apache.org/docs/latest/quick-start.html) covers the basics.

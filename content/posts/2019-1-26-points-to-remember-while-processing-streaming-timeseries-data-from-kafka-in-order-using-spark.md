@@ -1,64 +1,64 @@
 ---
-title: "Points to remember while processing streaming timeseries data in order using Kafka and Spark"
+title: "Keeping time-series events in order with Kafka and Spark"
 date: "2019-01-26"
 category: "Spark"
+summary: "Five lessons from processing clickstreams in order, covering partition keys, batch size, shuffles, backpressure and saved offsets."
 ---
 
-I skipped writing this post thinking it would be basic. But after getting same doubts from my colleagues and remembering the mistakes I did in past, think this post will be helpful for people to understand how to process streaming data without messing up the order in which they are produced.
+I almost skipped this post because the topic felt basic. Then colleagues kept asking the same questions, and I remembered the mistakes I’d made when trying to keep events in order.
 
 ![Kafka Stream](/images/posts/kafka_stream.jpg)
 
-In one of [my previous posts](http://sathish.me/scala/2018/02/03/batch-processing-of-multi-partitioned-kafka-topics-using-spark-with-example.html), I had explained about using Kafka as data source for Spark batch jobs. In this post, I intend to highlight few points for processing streaming data in sorted order which is very important for many business usecases.
+In [an earlier post](/blogs/2018-02-03-batch-processing-of-multi-partitioned-kafka-topics-using-spark-with-example), I used Kafka as a source for Spark batch jobs. This time I wanted to preserve the order of events as they arrived.
 
-> _This post only focuses on handling data that are already being produced in order by the datasource. Below points are applicable for processing events in order in which they are produced. There is a different programming model ([Structured streaming](https://spark.apache.org/docs/2.2.0/structured-streaming-programming-guide.html#programming-model)) in Spark if your data itself is produced out of order by the datasource._
+> This example assumes the source produces events in the right order for each key. Handling events that arrive out of order is a separate problem. See Spark’s [Structured Streaming guide](https://spark.apache.org/docs/2.2.0/structured-streaming-programming-guide.html#programming-model) for background.
 
-##### About sample application
+##### About the sample application
 
-For explaining the cases, I have built a sample application & pushed the Source codes in [this Git repo](https://github.com/scriperdj/stream_timeseries_data_in_order_using_kafka_spark) with Readme of how to execute. We shall consider processing events like pageview/click triggered from browser for this sample application. Below is a simple schema in [Avro](https://avro.apache.org/) for such data.
+I built a [sample application](https://github.com/scriperdj/stream_timeseries_data_in_order_using_kafka_spark) that processes browser events such as page views and clicks. The repository includes instructions for running it. The events use [Avro](https://avro.apache.org/).
 
-##### 1. Use right partition key to distribute your data
+##### 1. Choose the right partition key
 
-Kafka stores the logs of each partition of a topic in separate logs directory. So if your application requires data to be consumed in same order as its being produced, choosing right partition key is important.
+Kafka keeps a separate log for each partition. Start by asking which events need to stay in order.
 
-In the sample application, we can choose user_id as our partition key since we need events to be stored in order with the context of each user. By default, Kafka uses hash of the key & no. of partitions available in the topic to decide which partition to place it. You can change this by using a custom partitioner or map each event to a specific partition while pushing to topic. The default behaviour is good for most of the applications.
+In this example, each user’s clicks and page views must stay in sequence, so I chose `user_id` as the key. With a fixed partition count, the default partitioner sends events with the same key to the same partition. A custom partitioner can change that mapping.
 
-For a topic of 4 partitions, each partition has logs for a subset of keys in same order as they are pushed. Though multiple datasources can write to the topic at different intervals, two sources shouldn't produce data for single key as the timestamps & write intervals may differ.
+In the four-partition example below, each partition holds a subset of users. If two sources write events for the same user at different times, their write order can differ from the order in which the events occurred.
 
 ![Partitions](/images/posts/partitions.png)
 
-##### 2. Scale partitions depending on your executors
+##### 2. Match the partition count to the available executors
 
-More partitions means higher throughput in Kafka. There is a good post about understanding [what is the recommended partitions](https://www.confluent.io/blog/how-choose-number-topics-partitions-kafka-cluster) for a topic. In streaming context, Spark doesn't create consumer groups based on the executors available for the job. But rather Spark's ConsumerCoordinator creates a consumer-group for each partition of the topic and is distributed as tasks to all executors with offsets split for each batch.
+More partitions can increase throughput, but Spark also has to schedule the work. This [guide to choosing a partition count](https://www.confluent.io/blog/how-choose-number-topics-partitions-kafka-cluster) helped me weigh the trade-offs.
 
-In below screenshot you can see for a topic of 900 partitions (max recommended for my setup), Spark creates equal number of tasks that is being processed by all available executors parallelly. The high number of partitions increases the processing time for each batch & thus introduces latency to streaming pipeline.
+In the example below, the topic had 900 partitions. Spark created 900 tasks for the batch and distributed them across the available executors. Scheduling that many tasks added latency.
 
 ![spark_tasks](/images/posts/tasks.png)
 
-In this sample application, the time taken to process 12K records in a batch of 8 partitions is lesser when compared to 900 partitions of same volume of data.
+My sample application processed a batch of 12,000 records faster with eight partitions than with 900.
 
-_Kafka supports changing number of partitions for a topic after it is created. But be aware that you can't scale down the partitions once you scaled up. The topic has to be deleted & created newly if you have to scale down._
+_Plan for growth carefully. In this setup, reducing the partition count meant creating a new topic._
 
-##### 3. Don't use functions that shuffles/repartitions the data.
+##### 3. Watch for operations that shuffle data
 
-Spark repartitions the Dataframe / Rdd when you apply [sort by column](https://spark.apache.org/docs/1.6.1/api/java/org/apache/spark/sql/DataFrame.html#sort) or [sortBy](https://spark.apache.org/docs/2.1.1/api/java/org/apache/spark/rdd/RDD.html#sortBy). This default behaviour changes the order of the messages when they are reshuffled to different partitions.
+Sorting a DataFrame [by column](https://spark.apache.org/docs/1.6.1/api/java/org/apache/spark/sql/DataFrame.html#sort) or calling [sortBy](https://spark.apache.org/docs/2.1.1/api/java/org/apache/spark/rdd/RDD.html#sortBy) on an RDD can move records between partitions and change their order.
 
-You can use using [`repartitionAndSortWithinPartitions`](https://spark.apache.org/docs/1.2.0/api/java/org/apache/spark/rdd/OrderedRDDFunctions.html#repartitionAndSortWithinPartitions) that supports use of custom partitioner which can be used while sorting data. [This blog post](http://codingjunkie.net/spark-secondary-sort/) explains in detail about using the technique for mapping data to partition in sorted order.
+The [`repartitionAndSortWithinPartitions`](https://spark.apache.org/docs/1.2.0/api/java/org/apache/spark/rdd/OrderedRDDFunctions.html#repartitionAndSortWithinPartitions) method accepts a custom partitioner. This [secondary sorting example](http://codingjunkie.net/spark-secondary-sort/) shows how to combine partitioning and sorting.
 
-##### 4. Throttle the volume of messages & setup right batch interval
+##### 4. Limit message volume and tune the batch interval
 
-By default, Spark fetches all available messages for each partition of a topic while executing each batch. This behaviour will make your spark job to fail when there is a burst of data in single batch that exceeds executor memory. For Streaming applications that runs in production, its recommended to set the [`backpressure & maxRatePerPartition`](https://spark.apache.org/docs/latest/configuration.html#spark-streaming) for throttling the data volume of each batch.
+A sudden burst of messages can push a batch beyond the executors’ available memory. I used [backpressure and a rate limit per partition](https://spark.apache.org/docs/latest/configuration.html#spark-streaming) to control the volume.
 
 ```bash
 $ spark-submit --conf spark.streaming.backpressure.enabled=true --conf spark.streaming.kafka.maxRatePerPartition=5000 --executor-cores 4 --num-executors 4 --class me.sathish.example.spark.SortedStreamProcessor --master yarn kafka_stream_processing_sorted_order_2.11-1.0.jar config.yml
 ```
 
-Setup the [batch interval](https://spark.apache.org/docs/latest/streaming-programming-guide.html#setting-the-right-batch-interval) of the application as average process-time first few batches to avoid queuing of future batches. Though queuing don't have direct impact on the running application, the latency of the pipeline builds up of not handled properly.
+Use the average processing time of the first few batches as a starting point for the [batch interval](https://spark.apache.org/docs/latest/streaming-programming-guide.html#setting-the-right-batch-interval). If new batches queue up faster than the application can process them, latency grows.
 
-##### 5. Save offsets of all partitions for processed data & restart from saved offsets
+##### 5. Save offsets and use them on restart
 
-Streaming application run for long and the business logic keeps changing over period. So in actual production scenario, apart from job failures we may have to stop current application & schedule a new version with updated logic. In order to ensure there is no data loss on such cases, make sure to [shutdown the application gracefully](https://stackoverflow.com/questions/45688897/spark-streaming-graceful-shutdown) & restart from saved offsets. Spark supports saving offsets of messages in [three ways](https://spark.apache.org/docs/2.3.1/streaming-kafka-0-10-integration.html#storing-offsets).
+A long-running streaming job may need to stop for an upgrade or recover from a failure. Plan for a [graceful shutdown](https://stackoverflow.com/questions/45688897/spark-streaming-graceful-shutdown) and restart from saved offsets. Spark’s documentation describes [three ways to store offsets](https://spark.apache.org/docs/2.3.1/streaming-kafka-0-10-integration.html#storing-offsets).
 
-When compared to checkpointing & saving offsets in kafka itself, I prefer the approach of saving offsets to external source as its not affected by code changes and also has the flexibility of modifying offsets in case of mishaps.
+I prefer keeping offsets in an external store. That way I can change the application code independently and adjust offsets during recovery.
 
-I hope these points were helpful in understanding the concepts for processing messages in order using Spark.
-
+The question I keep coming back to is simple. Which events must stay together, and what could move them apart?

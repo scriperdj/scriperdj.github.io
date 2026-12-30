@@ -1,50 +1,50 @@
 ---
-title: "Tips & tools I use for faster development as a Full Stack Developer"
+title: "Everyday tools for faster full-stack development"
 date: "2018-07-01"
 category: "Personal"
+summary: "A developer’s daily routine for starting local services, keeping a searchable work log and cutting repetitive typing."
 ---
 
-I had been so held up with work all these days & didn't realize that I left this place awfully quiet which is embarrassing. So am writing this post as its easy to write about what I use everyday.
+Work has kept me busy, and the blog has been awfully quiet. To get back into writing, I thought I’d start with something familiar. What do I use every day?
 
 ![Tips & Tools](/images/posts/tips_header.jpg)
 
-As a developer, we spend most of our time thinking about the problem than actually coding the solution. And double the time testing it & fixing the bugs. According to me, pushing limits to make development faster will always end in chaos. But building clean code right from the start makes a slow but solid progress. Also clearing all queries before starting the project, finding bugs at early phase, reducing key-strokes by automating your routine helps to make development faster.
+I spend more time thinking through a problem, testing and fixing bugs than typing the solution. Trying to code faster usually makes a mess. Asking questions early, writing clear code and automating routine steps save me more time.
 
-I follow the principle of travelling light weight in order to go a long way. Am not using any cool new softwares or AI based personal assistant to make my life easy. I stick to the basics and trust me, that's all you need to get 90% of the job done.
+I like to travel light. The tools I come back to are simple ones that save me a little effort every day.
 
 _Just a warning before you read further_
 
-> If you are a developer (which am sure you are, else what are you doing here?), you may have come across all these tools already and there may be nothing new.
+> You may already know most of these tools. The interesting part for me is how they fit together.
 
-##### Startup Apps & Scripts
+##### Startup apps and scripts
 
-Am into the practice of shutting down my machine everyday after am done with my work. It kind of makes me feel am starting something fresh every morning. Also we all know that restarting the machine solves problems that are beyond the developer explanation.
+I shut down my machine at the end of each workday. I like starting fresh in the morning, and a restart still solves a surprising number of mysteries.
 
-But at the same time, am lazy to open everything one by one by clicking icons. So I have added all the applications I use everyday to start at system startup. Also, I want my stack to be up too which includes the NodeManagers, YARN, Kafka, ES server instances, etc. So I made use of the Script Editor (Mac) to create a startup script like below which starts all services I need for development.
+What I don’t like is opening everything one icon at a time. I set my everyday apps to launch at startup and wrote a script in the Mac Script Editor to bring up my local services, including YARN, Kafka and Elasticsearch.
 
 ![Script Editor](/images/posts/script_editor.png)
 
 ##### Notes
 
-I start my work with an empty notepad document ([iWrite](https://itunes.apple.com/us/app/iwrite/id1022441331)). By the end of the day, it will be filled with every single command I used, thought I had & scribbling I made. Before shutting down, dump this document in [Notes](https://support.apple.com/kb/PH22608?locale=en_US). So I have a log of everything I had been doing.
+I start the day with a blank document in [iWrite](https://itunes.apple.com/us/app/iwrite/id1022441331). By evening, it’s full of commands, ideas and scribbles. Before shutting down, I copy it into [Notes](https://support.apple.com/kb/PH22608?locale=en_US) so I have a record of the day.
 
-I also use [Microsoft OneNote](http://www.onenote.com) which I think is the best in organizing the details about project, stack, commands & even code snippets which I use regularly.
+I use [Microsoft OneNote](http://www.onenote.com) to organize project notes, frequently used commands and code snippets.
 
-##### Editor & Terminal
+##### Editor and terminal
 
-Like I said in my introduction page, I still stick with a text editor & terminal for all my projects. I never liked the IDEs attitude I guess. Thought its super smart & gives all suggestions, templates and everything, I don't like it slapping in my face with all red / orange messages & exclamation marks. Of course once can switch off these features & do stuff, but you know am lazy to do all that.
+I still prefer a text editor and a terminal. IDEs have helpful suggestions and templates, but all those red and orange warnings distract me. I could turn them off, of course. I’ve just never got around to it.
 
-My favorite text editor is [Atom](https://atom.io/) & I use [iTerm2](http://iterm2.com/) as my terminal.
+My favorite pairing is [Atom](https://atom.io/) and [iTerm2](http://iterm2.com/).
 
-iTerm2 has many cool features including multi splits & tabs, autofill, etc. I also configured ssh to login & scp using names instead of IP addresses as [mentioned here](https://serverfault.com/questions/215007/associate-name-with-ip-for-ssh) and [login without password](https://www.tecmint.com/ssh-passwordless-login-using-ssh-keygen-in-5-easy-steps/) as these little things account for reducing your overall keystrokes.
+I use split panes, tabs and autocomplete in iTerm2. I also configured SSH and SCP to [use names instead of IP addresses](https://serverfault.com/questions/215007/associate-name-with-ip-for-ssh) and set up [key-based sign-in](https://www.tecmint.com/ssh-passwordless-login-using-ssh-keygen-in-5-easy-steps/). A few saved keystrokes add up.
 
-##### Online/ Offline tools
+##### Other tools
 
 * [Postman](https://www.getpostman.com/)
 * [Gulp](https://gulpjs.com/)
-* [JsonLint](http://jsonlint.com/)
+* [JSONLint](http://jsonlint.com/)
 * [Converters](https://www.cleancss.com/)
 * [Formatters](http://www.freeformatter.com)
 
-With help of these & an attitude to (you know) "Never give-up", I have been coding for a better tomorrow. Its simple isn't it. Believe me, that's all it takes.
-
+That’s my routine. If I find myself typing the same thing every morning, it’s usually a good candidate for the next startup script.

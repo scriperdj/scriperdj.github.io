@@ -1,29 +1,30 @@
 ---
-title: "Pondicherry to Goa - Bike ride"
+title: "Pondicherry to Goa by train and motorcycle"
 date: "2017-08-18"
 categories: ["Personal"]
+summary: "A move to Goa, a motorcycle packed as train luggage and a 380 km ride through the rain from Mangalore."
 ---
 
-Title sounds cool right? But no, I actually didn't make the whole trip on my bike (Fortunately). And this wasn't one of those leisure trips where I plan my routes, select places to visit & make arrangements for my stay. This was more of a relocation . Yes, I was moving to Goa for my job.
+I didn’t ride the whole way from Pondicherry to Goa, fortunately. I was moving for work, so there was no leisurely route planning, sightseeing itinerary or long list of places to stay.
 
-When I was planning for my relocation, I know for sure that I can't go without my bike. I enquired packers & movers, they charge minimum 8k for this. I would have gone for that option if my friend hadn't mentioned about taking bike as luggage if traveling by train. The nearest station to Goa from Pondicherry was Mangalore from where I had to travel 380KM to reach my destination. Below is my travel expenses,
+One thing I knew for sure was that my bike was coming with me. The movers quoted at least ₹8,000. Then a friend suggested taking the bike as luggage on the train. I could get as far as Mangalore by rail and ride the remaining 380 km to Goa.
 
-|---------------------------------------------	|------	|
-| Train ticket                              	  | 400  	|
-| Luggage charges(for bike)                 	  | 630  	|
-| Porter charges for packing & loading bike   | 500  	|
-| Porter charges for unloading              	  | 200  	|
-| Petrol (12 liters)                        	  | 760  	|
-|                                           	  |      	|
-| **Total**                                     	  | **2490** 	|
+Here’s what the trip cost me.
 
+- Train ticket — ₹400
+- Luggage charge for the bike — ₹630
+- Packing and loading — ₹500
+- Unloading — ₹200
+- Petrol (12 litres) — ₹760
 
-I did wanted to write full travelogue about this trip but I kind of forgot to take photos whenever I should have and it heavy downpour most of the way. So here are few clicks I managed to take.
+**Total — ₹2,490**
+
+I wanted to write a full travelogue, but it poured for much of the ride. When the rain let up, I often forgot to take photos. Here are the few I managed to get.
 
 #### Mangalore
-I reached Mangalore station around 10.30 am (The train scheduled to reach by 9.00) ending my 16hrs train journey which I spent mostly by sleeping. Deported my bike & took an auto to buy some petrol so I could reach the petrol pump and fill my tank. There are many Tamil speaking auto drivers in that station & they helped my with fixing mirrors on my bike (which was removed while packaging).
+I slept through most of the 16-hour train journey. We reached Mangalore at 10:30 am, an hour and a half late. Once the bike was off the train, I took an auto to buy enough petrol to reach a filling station. A few Tamil-speaking auto drivers helped me put the mirrors back on after they’d been removed for packing.
 
-I filled my tank and was on my way to Goa by 11.30. I should say, Karnataka is just lush green all the way. Its hard not to wonder why they won't share water with Tamil Nadu. I mean, WTF! Everything is going to the damn sea.
+By 11:30 am, I had a full tank and was on my way to Goa. What I remember most about the ride through Karnataka is how green everything was.
 
 ![Mangalore station](/images/posts/goa1.jpg)
 ![Mangalore2](/images/posts/goa2.jpg)
@@ -32,19 +33,19 @@ I filled my tank and was on my way to Goa by 11.30. I should say, Karnataka is j
 ![Mangalore5](/images/posts/goa5.jpg)
 ![Mangalore6](/images/posts/goa6.jpg)
 
-
 #### Goa
-I had my lunch in some place in Mangalore and was on the outlook for a Tea shop for some three hours. Seriously, I was traveling on a highway used by thousands of travelers each day & couldn't find any shop which sells tea or snacks. I finally found one in Karwar and can't stop myself from taking a photo of that place. By the time I reached the board "Goa welcomes you!", I was all exhausted and just wanted to reach my AirBnB room and sleep ASAP. So didn't even bother to take a single snap all the way. Reached my room by 7.30 pm and thus completing one heck of a ride.  
+After lunch in Mangalore, I spent nearly three hours looking for a cup of tea. How could such a busy highway have so few tea shops? When I finally found one in Karwar, I had to take a photo.
 
- ![Goa1](/images/posts/goa7.jpg)
+By the time I saw the “Goa welcomes you!” sign, I was too tired to stop for another picture. I reached my Airbnb at 7:30 pm, ready to sleep after one heck of a ride.
 
- I had booked my Airbnb room just for 2 day & had to find a permanent place very soon. So I hunted down for a flat real hard and found this pleasant place which I could call home.
- 
- ![Goa5](/images/posts/goa11.jpg)
+![Goa1](/images/posts/goa7.jpg)
 
-##### My work desk most of the time
- ![Goa3](/images/posts/goa9.jpg)
+I’d booked the room for just two days, so the flat hunt started almost immediately. Here’s the place I ended up calling home.
 
-##### And That's Me with my morning Tea
- ![Goa4](/images/posts/goa10.jpg)
+![Goa5](/images/posts/goa11.jpg)
 
+##### Where I usually work
+![Goa3](/images/posts/goa9.jpg)
+
+##### Morning tea
+![Goa4](/images/posts/goa10.jpg)

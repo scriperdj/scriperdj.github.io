@@ -1,32 +1,33 @@
 ---
-title: "Import data from CSV files to HBase using Spark"
+title: "Importing CSV files into HBase with Spark"
 date: "2017-09-24"
 categories: ["Java"]
+summary: "A Java example for mapping CSV columns to HBase rows, submitting a Spark job and checking worker logs in YARN."
 ---
 
-Spark has multiple tutorials, examples & Stackoverflow solutions. But most of them are in Scala. If you want to develop something in Java, you are left with what is available in the Spark's examples package & few blog posts using older APIs for reference. This post aims to be an additional reference for the new Spark API(2.1.X) focusing on importing data from CSV files into HBase table.
+Most of the Spark examples I found were in Scala. The Java examples were scattered across the Spark distribution and a handful of posts using older APIs. Here’s the Java example I wanted when I started working with Spark 2.1.
 
-Have coded this application to be generic to handle any CSV file schema. But no transformation on the data will be done, just dumps the data to hbase table (The table needs to be created before executing the app). The source code of this application is available in this [Git repo](https://github.com/scriperdj/import-csv-to-hbase-spark). Please read the README file to understand about the inputs. Feel free to modify for your requirements.
+I wrote the importer to handle different CSV schemas. It maps the data to an existing HBase table without transforming the values. The [project README](https://github.com/scriperdj/import-csv-to-hbase-spark) explains the inputs and how to adapt them.
 
 ##### Prerequisites
-Either localhost or remote machines running following services are required for executing this application.  
+The example requires the following services, either locally or on remote machines.
 * HDFS, YARN, HBase from the Hadoop ecosystem
 * Spark distribution 2.1.1
 
-##### Install Hadoop, HBase & Spark in Pseudo-Distributed mode
+##### Installing Hadoop, HBase and Spark locally
 
-You can follow the official documentations available for all the above frameworks to install them in remote machine. Following steps shows how to setup in local machine. (Assuming you have Java 1.8 already installed)
+I used Java 1.8 and a pseudo-distributed Hadoop setup for this example.
 
 **Hadoop**
-* Download the distribution from [Apache](http://www.apache.org/dyn/closer.cgi/hadoop/common/) and extract to home. Rename the folder to `hadoop`.
-* Modify `core-site.xml` & `hdfs-site.xml` as mentioned in [here](http://hadoop.apache.org/docs/current/hadoop-project-dist/hadoop-common/SingleCluster.html#Pseudo-Distributed_Operation)
+* Download [Hadoop](http://www.apache.org/dyn/closer.cgi/hadoop/common/), extract it into your home directory and rename the folder to `hadoop`.
+* Update `core-site.xml` and `hdfs-site.xml` using the [single-cluster setup guide](http://hadoop.apache.org/docs/current/hadoop-project-dist/hadoop-common/SingleCluster.html#Pseudo-Distributed_Operation).
 
 **HBase**
-* Download distribution from [Apache](http://www.apache.org/dyn/closer.cgi/hbase/) and extract to home. Rename the folder to `hbase`.
-* Modify `hbase-site.xml` as mentioned in [here](https://hbase.apache.org/book.html#quickstart)
+* Download [HBase](http://www.apache.org/dyn/closer.cgi/hbase/), extract it into your home directory and rename the folder to `hbase`.
+* Update `hbase-site.xml` using the [HBase quick start](https://hbase.apache.org/book.html#quickstart).
 
 **Spark**
-* Download zip from [here](https://spark.apache.org/downloads.html) & extract to home. Rename the folder to `spark`.
+* Download [Spark](https://spark.apache.org/downloads.html), extract it into your home directory and rename the folder to `spark`.
 
 ##### Start all the required services
 
@@ -36,41 +37,40 @@ $ ~/hadoop/sbin/start-yarn.sh
 $ ~/hbase/bin/start-hbase.sh
 ```
 
-You can also have all above commands saved in a file `start.sh` in Home so you could run all services from single bash file.
+You can save these commands in `~/start.sh` to start all three services with one script.
 
-##### Code Walkthrough
+##### Code walkthrough
 
-The main class 'ImportCsvToHBase' is small and doesn't need lot of explanation. It starts by reading the Yaml file. Creates Spark session & hbase configurations needed for connection.
+The `ImportCsvToHBase` class reads the YAML file, creates a Spark session and configures the HBase connection.
 
 Check out the [source code](https://github.com/scriperdj/import-csv-to-hbase-spark/blob/master/src/main/java/examples/spark/ImportCsvToHBase.java) for implementation details.
 
-It then broadcasts the row key & value data for the HBase table so the info is available to the worker nodes for processing.
+The application broadcasts the HBase row key and value mappings to the workers.
 
-RDD of rows is created from the given CSV file. The data is converted into rows for hbase table based on the schema provided in the `params.yml` file.
+Spark reads the CSV file into an RDD and converts each record to an HBase row using the schema in `params.yml`.
 
-And the RDD is saved to HBase table at the end & Spark session is stopped.
+Finally, the application writes the rows to HBase and stops the Spark session.
 
 ##### Execution & debugging
 
-* Create a fat jar with all the dependencies by following command. (Assuming Maven is already installed.)
+* Use Maven to build a JAR with all dependencies included.
 
 ```bash
 $ mvn package
 ```
 
-* Submit the jar using spark-submit script along with the location of params.yml file as argument.
+* Submit the JAR with `spark-submit`, passing the path to `params.yml` as an argument.
 
 ```bash
 $ ~/spark/bin/spark-submit --class examples.spark.ImportCsvToHBase --master yarn target/import-csv-to-hbase-1.0-SNAPSHOT-shaded.jar params.yml
 ```
 
-* Since this is a batch application, you can see all the logs in the console. Also you can watch the status in the YARN UI at localhost:8088
+* Follow the job in the console or check its status in the YARN interface at `localhost:8088`.
 
 ![YARN](/images/posts/Screenshot-2017-9-24.png)
 
-* The logs in console won't show the worker logs. That can be viewed from below command. (Change the application Id)
+* To see worker logs, replace the application ID in this command with your own.
 
 ```bash
 $ ~/hadoop/bin/yarn logs -applicationId application_1506253750715_0008
 ```
-

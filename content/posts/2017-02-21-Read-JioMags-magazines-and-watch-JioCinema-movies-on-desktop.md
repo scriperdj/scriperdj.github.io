@@ -1,28 +1,28 @@
 ---
-title: "Read JioMags magazines and watch JioCinema movies on desktop"
+title: "Reading JioMags and watching JioCinema on a desktop"
 date: "2017-02-21"
 category: "Technology"
+summary: "A 2017 experiment with running two Android media apps on a larger screen using Chrome and ARC Welder."
 ---
 
-Benefits of Jio does not stop with free data & voice calls. Its the Apps likes JioTV, JioMags and JioCinema that makes it awesome and full fledged entertainer. But we don't always prefer mobile to read magazines & watch movies. Wouldn't it be great if we could install JioMags & JioCinema on desktop/pc? Well, in this post I shall show you how.  
+I liked having JioMags and JioCinema on my phone, but I wanted a bigger screen for magazines and movies. In 2017, I tried running both Android apps on my desktop.
 
 ![Read JioMags](/images/posts/mags.png)
 
-##### Prerequisite
+##### What I used
 
-This process of installing Android apps requires Google chrome to be present on the desktop. This can be used to install any Android apps on desktop however not all apps might work (JioTV doesn't work).
+My setup used Google Chrome and ARC Welder. Some Android apps worked better than others. I couldn’t get JioTV to run.
 
-##### Installation
+##### How I set it up
 
-* Add the extension named [ARC Welder](https://chrome.google.com/webstore/detail/arc-welder/emfinbmielocnlhgmfkkmkngdoccbadn) to Google chrome
-* Go to [APK downloader](http://apk-dl.com/) and download JioMags app and JioCinema app by giving below urls in the search box.
+* I added [ARC Welder](https://chrome.google.com/webstore/detail/arc-welder/emfinbmielocnlhgmfkkmkngdoccbadn) to Google Chrome.
+* I used the Google Play listings below to identify the two apps.
   - JioMags - https://play.google.com/store/apps/details?id=com.jio.media.jiomags
   - JioCinema - https://play.google.com/store/apps/details?id=com.jio.media.ondemand
-* Now go to Google chrome apps page chrome://apps/ and open ARC Welder.
+* I opened ARC Welder from the Chrome apps page at `chrome://apps/`.
   - ![Chrome](/images/posts/chome-home.png)
-* Click on "Add your APK" button and open the downloaded apps one by one and complete the installation. You can click the "Test" button the check the installed app after installation.
-* Once installed, the apps are available on the Chrome apps page and you can open them any time.
-* Now login to JioMags & JioCinema using the User-id & password and enjoy the content on large screen.
+* I selected **Add your APK**, opened each app in turn and used **Test** to check that it worked.
+* After installation, both apps appeared on the Chrome apps page.
+* Once I signed in, I could read magazines and watch movies on the larger screen.
 
 ![Read JioCinema](/images/posts/cinema.png)
-

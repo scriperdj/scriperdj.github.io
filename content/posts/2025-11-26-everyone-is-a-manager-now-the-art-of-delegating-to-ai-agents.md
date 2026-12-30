@@ -1,28 +1,29 @@
 ---
-title: "Everyone is a Manager Now: The Art of Delegating to AI Agents"
+title: "Everyone is a manager now. How do you delegate to AI agents?"
 date: "2025-11-26"
 category: "Technology"
+summary: "Four ways to delegate engineering work to AI agents, from sharing context across repositories to giving agents the tools to test their changes."
 ---
 
-Last week when I watched [Google's Antigravity promo video](https://youtu.be/SVCBA-pBgt0?si=e_EiskKEybW2Qgf2), I was struck by the statement, "Everyone is a manager." It made me realize how true the statement was in the current era of Agents. Any new role requires new skillsets and mindset. Agents are becoming more and more capable everyday but are we ready to accept the fact that we are all managers now and know how to delegate tasks to them?
+Last week, one line in [Google’s Antigravity promo video](https://youtu.be/SVCBA-pBgt0?si=e_EiskKEybW2Qgf2) stuck with me. “Everyone is a manager.” As agents take on more work, how much practice have we had in delegating it?
 
-In this article, I want to share my experience transitioning from a people manager to an AI agents manager, and how to avoid the trap of becoming a micro-manager who hand-holds agents through every single task.
+Managing people taught me a few things about delegation. I’ve been learning which of those lessons carry over to AI agents and where I still get pulled into micromanaging.
 
 ![AI Manager Concept](/images/posts/am1.png)
 
-### Why Developers Struggle to Delegate
+### Why developers struggle to delegate
 
-Despite the hype, many developers find themselves unable to effectively offload work to AI. From the interactions I had with different engineers, I realized that many find it hard to get anything useful done by agents without handholding or taking-over after few iterations. 
+Several engineers told me they ran into the same problem. After a few rounds of instructions, they’d take over and finish the task themselves.
 
-Sure, it's easy to use cursor, claude, and the new Antigravity for tasks like fixing a bug, creating new projects from scratch, making changes to existing code with auto-completion, executing some commands in terminal, etc. But every developer knows that they need to do a lot more in order to orchestrate bridge the gap, getting the tasks to completion state. 
+Tools like Cursor, Claude and Antigravity can fix a bug or scaffold a project. The harder part is getting a change through every affected repository, checking the result and knowing when the work is complete.
 
-The following sections outline key challenges in agent delegation and practical solutions to enhance their autonomy
+Here are four changes that helped me hand off more of that work.
 
-### 1. Break Down Silos with Multi-Repo Workspaces
+### 1. Give agents context across repositories
 
-> **The Friction:** As your codebase grows, fixing issues often requires touching multiple repositories (frontend, backend, infra). Agents restricted to a single repo lack the context to understand these dependencies, leading to incomplete fixes.
+> **The problem.** A fix can span the frontend, backend and infrastructure. An agent working in one repository may miss a dependency in another.
 
-**The Fix:** Create a unified workspace. Cursor & Antigravity support multi-repo workspace setups via a simple JSON configuration. This allows the agent to perform semantic search across your entire stack. You can create a workspace file like below to include multiple repositories.
+**Try a shared workspace.** Group related repositories so the agent can search across them. Here’s a sample JSON configuration for Cursor and Antigravity.
 
 ```json
 {
@@ -40,15 +41,15 @@ The following sections outline key challenges in agent delegation and practical 
 }
 ```
 
-This setup indexes all the files in the specified folders and provides context to agents helping them to understand dependencies and make required changes across repos. So next time you assign task to agent, it can plan and make required changes in multiple repos by performing semantic search instead of just grepping through files.
+With the folders indexed together, the agent could trace dependencies and plan related changes across repositories before editing a file.
 
-### 2. Codify Your Institutional Knowledge
+### 2. Write down how the team works
 
-> **The Friction:** Each platform has its own set of processes, tools, and workflows. The technical know-how about how to troubleshoot, test, and deploy is often "tribal knowledge" not accessible to agents.
+> **The problem.** People on the team know how to troubleshoot a failed deployment or run a particular test. An agent won’t know those steps if they only exist in someone’s head.
 
-**The Fix:** Share your knowledge of rules and workflows. Cursor & Antigravity support sharing context via global or workspace-specific rules. This prevents you from having to repeat the same instructions for every task.
+**Document recurring instructions.** Cursor and Antigravity support global and workspace rules. A few written steps can save you from explaining the same process every time.
 
-Below is example of global rule we use in our organization.
+Here’s an example of a global rule our team used.
 
 ```md
 ## Kubernetes Pod Operations 
@@ -61,7 +62,9 @@ Below is example of global rule we use in our organization.
 ```
 ![Rules and workflows](/images/posts/ag-rules.png)
 
-You can also add workspace specific commands for starting dev server, running tests, troubleshooting, etc. After creating any workflow, you can test it by starting new agent session and running the workflow. I found the best place to look for such rules & workflows is from your previous interactions with agents. Extract the chats and ask an agent to identify the rules and workflows that can be added globally or workspace specific. Below is a prompt that can help you do that.
+Add workspace commands for starting the development server, running tests and troubleshooting. Try a new workflow in a fresh session to see which instructions are missing.
+
+Past conversations are a good place to find instructions you keep repeating. Here’s a prompt for identifying which ones belong in a project and which apply more broadly.
 
 ```md
 You are extracting reusable rules and command patterns from past chat transcripts.
@@ -98,16 +101,16 @@ STYLE
 - Never hardcode volatile values in rules
 ```
 
-### 3. Build Trust with Automated Guardrails
+### 3. Automate repeatable checks
 
-> **The Friction:** Before agents, I used to remember every detail of the codebase and exactly why I wrote it in a certain way. Now, it's hard to have control over the changes made by agents because of the sheer volume of code they are capable of generating.
+> **The problem.** I used to remember why I’d written each part of a codebase a certain way. The volume of code agents can produce makes that much harder.
 
-**The Fix:** Implement automated checks. Instead of manually reviewing every line, rely on tools to enforce standards:
+**Automate routine checks.** That leaves more time to review the decisions behind a change.
 
-- **Version Control:** Use git to track changes and revert back to previous state if needed.
-- **Ignore Lists:** Maintain project level `.cursorignore` file and `deny commands list` to control agents.
-- **AI Code Review:** Configure AI code reviewing tools like `CodeRabbit`, `BugBot` to perform reviews on the code generated by AI agents and add it to your CI checklist. 
-- **Pre-commit Hooks:** Add guardrails like `pre-commit` hooks to perform basic checks like coding style, security, unit-testcases and test-coverage before allowing agents to commit changes. Below is a sample pre-commit config for python projects.
+- **Version control.** Track changes in Git so you can review them and revert them when needed.
+- **Ignore lists.** Document project exclusions in `.cursorignore` and maintain a list of commands the agent should avoid.
+- **Code review.** Include automated reviews from tools such as CodeRabbit or BugBot in the CI checklist.
+- **Pre-commit hooks.** Check code style, security, unit tests and coverage before committing changes. Here’s a sample configuration for a Python project.
 
 ```yaml
 repos:
@@ -165,25 +168,23 @@ repos:
        pass_filenames: false
 ```
 
+### 4. Give agents the tools to test their work
 
+> **The problem.** When the test setup is complicated, developers often take over functional and integration testing. The agent never sees the failures it needs to fix.
 
-### 4. Close the Loop with Autonomous Tools
+**Give agents access to the test environment.** Limit browser, MCP and command-line permissions to what each task requires. An agent can then run a test, inspect a failure, make a correction and try again.
 
-> **The Friction:** Developers often take over when performing functional and integration testing because of the complexity of setup, environment, and dependencies. This breaks the feedback loop and slows down the process of iteratively refining the agent's work.
+![MCP tools](/images/posts/ag-mcp.png)
 
-**The Fix:** Empower agents with tools. The best way to avoid this is to make agents perform these tests autonomously by setting up required tools including browser access, MCP, and CLI with least privilege access. This allows agents to identify mistakes and correct them without human intervention.
+### Before handing off a task
 
-![MCP ](/images/posts/ag-mcp.png)
+The most useful lesson I brought over from managing people was to make the expectations clear before the work starts.
 
-### Conclusion: From Micro-Manager to AI Agents Manager
+These four questions are a useful starting point.
 
-Delegating to AI agents is a skill that requires a shift in mindset. Instead of treating them like junior developers who need constant supervision, treat them like capable team members who need clear context, knowledge, access, defined boundaries, and the right tools to succeed.
+1. Can the agent see the repositories affected by the change?
+2. Are the team’s rules and workflows written down?
+3. Which checks will catch mistakes before the change is committed?
+4. Can the agent run the tests and see the results?
 
-To stop micro-managing your AI agents:
-
-1.  **Provide Context**: Use multi-repo workspaces to give them the full picture.
-2.  **Document Processes**: Codify your knowledge into rules and workflows they can follow.
-3.  **Trust but Verify**: Implement automated guardrails (pre-commit hooks, CI checks) so you don't have to manually review every character.
-4.  **Empower Autonomy**: Give them the tools (CLI, MCP, Browser) to test and validate their own work.
-
-I hope this article was helpful. The truth is, we are all still figuring out this new way of working. If you have other tips for managing AI agents effectively, I'd love to learn from them in the comments.
+I’m still learning how much to delegate. When I find myself repeating an instruction or taking over a test, that’s usually a clue about what to improve before the next handoff.
