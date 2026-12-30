@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect, Suspense } from "react"
+import { CareerDuration, ProfessionalSummary } from "@/components/career-duration"
 import { resumeData } from "@/data/resume"
 import { Terminal, Cpu, Network, ChevronRight, Command, FileText, ChevronLeft, MessageSquare } from "lucide-react"
 import Image from "next/image"
@@ -37,6 +38,15 @@ function NeuralThemeContent({
   const [currentPage, setCurrentPage] = useState(1)
   const [booted, setBooted] = useState(false)
   const [selectedHighlight, setSelectedHighlight] = useState<number | null>(null)
+  useEffect(() => {
+    if (selectedHighlight === null) return
+    function closeOnEscape(event: KeyboardEvent) {
+      if (event.key === "Escape") setSelectedHighlight(null)
+    }
+    window.addEventListener("keydown", closeOnEscape)
+    return () => window.removeEventListener("keydown", closeOnEscape)
+  }, [selectedHighlight])
+
   const ITEMS_PER_PAGE = 2 // Low number to demonstrate pagination with few posts
 
   const [traitIndex, setTraitIndex] = useState(0)
@@ -96,7 +106,7 @@ function NeuralThemeContent({
   const TabButton = ({ id, label, icon: Icon, href }: any) => (
     <Link
       href={href}
-      className={`flex items-center gap-2 px-4 py-2 text-sm font-mono border transition-all duration-300 cursor-pointer ${activeTab === id
+      className={`flex items-center gap-2 px-2 sm:px-4 py-2 text-xs sm:text-sm font-mono border transition-all duration-300 cursor-pointer ${activeTab === id
         ? "border-green-500 text-green-500 bg-green-500/10 shadow-[0_0_10px_rgba(34,197,94,0.3)]"
         : "border-zinc-800 text-zinc-500 hover:text-zinc-300 hover:border-zinc-700"
         }`}
@@ -150,16 +160,14 @@ function NeuralThemeContent({
             <span className="hidden sm:inline">VIEW_RESUME</span>
           </Link>
           <span className="hidden sm:inline text-zinc-700">|</span>
-          <span className="hidden sm:inline">UPTIME: 14Y 5M</span>
-          <span className="hidden sm:inline">CTX: 200K</span>
-          <span className="hidden sm:inline">AGENTS: 5</span>
+          <span className="hidden sm:inline">UPTIME: <CareerDuration compact /></span>
         </div>
       </div>
 
       <main className="pt-20 px-6 max-w-5xl mx-auto">
         {/* Header Area */}
         <header
-          className={`border-l-2 border-green-500 pl-6 relative transition-all duration-500 ease-in-out overflow-hidden ${selectedBlog !== null ? "max-h-0 opacity-0 mb-0 py-0" : "max-h-[500px] opacity-100 mb-16 py-2"
+          className={`border-l-2 border-green-500 pl-6 relative transition-all duration-500 ease-in-out overflow-hidden ${selectedBlog !== null ? "max-h-0 opacity-0 mb-0 py-0" : "max-h-[1000px] opacity-100 mb-16 py-2"
             }`}
         >
           <div className="absolute -left-[5px] top-0 w-2 h-2 bg-green-500 rounded-full"></div>
@@ -167,11 +175,14 @@ function NeuralThemeContent({
 
           <div className="flex flex-col-reverse md:flex-row justify-between items-start gap-8">
             <div className="flex-1">
-              <h1 className="text-4xl md:text-6xl font-bold text-white mb-4 tracking-tight">
+              <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-4 tracking-tight">
                 {resumeData.name}
                 <span className="animate-blink inline-block w-3 h-8 md:h-12 bg-green-500 ml-2 align-middle"></span>
               </h1>
-              <p className="text-zinc-500 max-w-2xl">{resumeData.summary}</p>
+              <p className="text-green-500 text-base sm:text-lg font-bold mb-3">
+                {resumeData.title}
+              </p>
+              <p className="text-zinc-400 max-w-2xl"><ProfessionalSummary /></p>
 
               <div className="flex gap-4 mt-6 text-sm flex-wrap">
                 <a
@@ -201,7 +212,7 @@ function NeuralThemeContent({
 
             <div className="relative shrink-0 group">
               <div className="absolute inset-0 bg-green-500/20 translate-x-2 translate-y-2 rounded-sm transition-transform group-hover:translate-x-1 group-hover:translate-y-1"></div>
-              <div className="relative w-32 h-32 md:w-48 md:h-48 border-2 border-zinc-800 overflow-hidden rounded-sm grayscale hover:grayscale-0 transition-all duration-500">
+              <div className="relative w-32 h-32 md:w-48 md:h-48 border-2 border-zinc-800 overflow-hidden rounded-sm">
                 <Image
                   src="/profile.png"
                   alt={resumeData.name}
@@ -210,8 +221,6 @@ function NeuralThemeContent({
                   sizes="(max-width: 768px) 128px, 192px"
                   priority
                 />
-                {/* Scanline overlay */}
-                <div className="absolute inset-0 bg-[linear-gradient(rgba(18,18,18,0)_50%,rgba(0,255,0,0.05)_50%),linear-gradient(90deg,rgba(255,0,0,0.06),rgba(0,255,0,0.02),rgba(0,0,255,0.06))] z-10 bg-[length:100%_2px,3px_100%] pointer-events-none"></div>
               </div>
             </div>
           </div>
@@ -219,7 +228,7 @@ function NeuralThemeContent({
 
         {/* Navigation */}
         <div
-          className={`flex flex-wrap gap-4 border-b border-zinc-800 pb-4 transition-all duration-500 ${selectedBlog !== null ? "mb-8" : "mb-12"}`}
+          className={`flex flex-wrap gap-2 sm:gap-4 border-b border-zinc-800 pb-4 transition-all duration-500 ${selectedBlog !== null ? "mb-8" : "mb-12"}`}
         >
           <TabButton id="overview" label="./OVERVIEW" icon={Command} href="/" />
           <TabButton id="stack" label="./TECH_STACK" icon={Cpu} href="/tech-stack" />
@@ -285,10 +294,10 @@ function NeuralThemeContent({
                     <button
                       key={i}
                       onClick={() => setSelectedHighlight(i)}
-                      className="w-full flex items-baseline justify-between gap-4 py-2 border-b border-zinc-800/50 last:border-0 hover:border-green-500/30 hover:bg-green-500/5 transition-colors cursor-pointer text-left"
+                      className="w-full flex flex-col gap-1 py-3 border-b border-zinc-800/50 last:border-0 hover:border-green-500/30 hover:bg-green-500/5 transition-colors cursor-pointer text-left"
                     >
-                      <span className="text-zinc-400 text-sm flex-1">{highlight.title}</span>
-                      <span className="text-green-500 text-xs font-mono shrink-0 whitespace-nowrap">
+                      <span className="text-zinc-300 text-sm">{highlight.title}</span>
+                      <span className="text-green-500 text-xs font-mono">
                         {highlight.impact}
                       </span>
                     </button>
@@ -550,7 +559,7 @@ function NeuralThemeContent({
           onClick={() => setSelectedHighlight(null)}
         >
           <div
-            className="bg-zinc-900 border-2 border-green-500 max-w-2xl w-full p-8 relative animate-in slide-in-from-bottom-4 duration-300"
+            className="bg-zinc-900 border-2 border-green-500 max-w-2xl w-full max-h-[90dvh] overflow-y-auto p-5 sm:p-8 relative animate-in slide-in-from-bottom-4 duration-300"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Close button */}
@@ -564,10 +573,10 @@ function NeuralThemeContent({
 
             {/* Modal content */}
             <div className="space-y-4">
-              <div className="flex items-start gap-3 border-b border-zinc-800 pb-4">
-                <span className="text-4xl">{resumeData.experienceHighlights[selectedHighlight].icon}</span>
+              <div className="flex items-start gap-3 border-b border-zinc-800 pb-4 pr-6">
+                <span className="text-2xl sm:text-4xl">{resumeData.experienceHighlights[selectedHighlight].icon}</span>
                 <div className="flex-1">
-                  <h3 className="text-white text-xl font-bold mb-2">
+                  <h3 className="text-white text-base sm:text-xl font-bold mb-2 wrap-anywhere">
                     {resumeData.experienceHighlights[selectedHighlight].title}
                   </h3>
                   <span className="text-green-500 text-sm font-mono">
@@ -576,7 +585,7 @@ function NeuralThemeContent({
                 </div>
               </div>
 
-              <p className="text-zinc-300 leading-relaxed">
+              <p className="text-zinc-300 text-sm sm:text-base leading-relaxed">
                 {resumeData.experienceHighlights[selectedHighlight].description}
               </p>
 

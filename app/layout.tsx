@@ -10,7 +10,7 @@ const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrai
 
 export const metadata: Metadata = {
   title: "Sathish Jayaraman",
-  description: "Distinguished technology leader",
+  description: "Sathish Jayaraman leads engineering teams and designs enterprise platforms and AI-native systems that combine domain expertise, automation and human judgment.",
     generator: 'v0.app'
 }
 
