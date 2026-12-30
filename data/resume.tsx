@@ -1,11 +1,11 @@
 export interface BlogPost {
-  id?: string
+  id: string
   title: string
   date: string
-  category: string
+  categories: string[]
+  readTime: string
   summary: string
   content: string
-  link?: string
 }
 
 export const resumeData = {
@@ -14,7 +14,7 @@ export const resumeData = {
   summary:
     "Focused on building AI-native systems that combine domain expertise, intelligent automation and human judgment to solve complex engineering problems.",
   philosophy:
-    "Passionate about solving real-world problems through cutting-edge software solutions. Committed to building well-tested, resilient products that deliver measurable business value. Continuously adaptable to emerging technologies with a self-motivated approach to excellence in engineering leadership.",
+    "Effective engineering starts with understanding the problem and the expertise behind it. Build systems that capture domain knowledge, automate repetitive work and make complex decisions easier to evaluate. Design for reliability, transparency and human oversight.",
   contact: {
     email: "scriperdj@gmail.com",
     phone: "+91 8072217269",
@@ -96,57 +96,52 @@ export const resumeData = {
     {
       title: "AI-Native Engineering Platform for Power Semiconductors",
       icon: "🔬",
-      impact: "Weeks to hours in trials",
+      impact: "Layout time fell from weeks to hours in trials",
       description:
-        "In trials, layout work for variants of existing power semiconductor designs dropped from weeks to hours. Engineers set goals and approve changes. AI agents draft layouts, run simulations and verification checks, then revise designs based on the results. I designed the platform to keep each revision traceable to its results. It combines Next.js, Django, GraphQL and Apache Airflow. Agents use MCP tools, versioned skills and a Milvus knowledge base that respects user permissions. A Go service connects engineering workstations to the platform. Kubernetes, audit logs, OpenTelemetry and Langfuse support deployment and tracing.",
+        "In trials, AI agents cut the time to adapt an existing semiconductor layout from weeks to hours. Engineers set design goals and approve changes while agents draft layouts, run checks and revise their work. Each design revision links directly to its simulation and verification results.",
     },
     {
       title: "AI-Built SaaS and Automation Platforms",
       icon: "🤖",
-      impact: "Zero hand-written code",
+      impact: "AI-generated application code",
       description:
-        "Designed and built production-grade platforms entirely through AI-assisted development — zero hand-written code. Architected event-driven systems with Apache Airflow DAGs, Redpanda (Kafka) streaming, and multi-agent LLM orchestration using LangChain with RAG-augmented reasoning via ChromaDB. Built ML pipelines with XGBoost/LightGBM for predictive analytics and autonomous resolution through specialist AI agents. Developed SaaS platforms using Next.js, TypeScript, Supabase (Auth + Postgres + RLS), Daytona SDK for sandboxed execution, and OpenRouter for LLM routing — featuring WebSocket RPC hot-config, multi-channel integrations, and encrypted credential vaults. All development powered by Claude Code, Cursor, TaskMaster AI, and Ralph Loop.",
+        "Used coding agents to generate application code for SaaS products and automation tools. Built workflows that use predictive models to flag potential problems and route them to specialized agents for resolution.",
     },
     {
       title: "Distributed Industrial AI Platform",
       icon: "🏭",
       impact: "Less downtime, better yield",
       description:
-        "Architected hybrid Edge-Fog-Cloud platform processing real-time OT data from manufacturing facilities worldwide using Kubernetes, Kafka, TimescaleDB, and Spark. Designed distributed system achieving low-latency edge analytics with cloud-based historical analysis. Implemented fault-tolerant pipelines with cross-region replication ensuring zero data loss during regional outages. Platform maintained high availability while handling substantial YoY data growth, enabling customers to reduce manufacturing downtime and improve product yield through predictive analytics.",
+        "Combined real-time analysis at manufacturing sites with historical data in the cloud. Predictive analytics helped manufacturers reduce downtime and improve yield. Replicating data across regions protected production records during regional outages.",
     },
     {
       title: "Faster ML Training and Deployment",
       icon: "⚡",
-      impact: "Faster rollout, lower compute cost",
+      impact: "Faster rollout, lower compute costs",
       description:
-        "Resolved critical performance bottleneck by migrating from Celery to Apache Airflow with Kubernetes Executor and Spark integration. Legacy system had limited concurrency for model training with lengthy deployment cycles. Implemented dynamic Kubernetes pod scheduling with Spark-based distributed training, achieving dramatic improvements in training throughput, substantially reduced model deployment time, and optimized compute costs through spot instance usage and right-sized resource allocation. Enabled real-time adaptation of predictive models to changing manufacturing conditions.",
-    },
-    {
-      title: "Database Migration Under Pressure",
-      icon: "🔥",
-      impact: "Zero downtime, database outages eliminated",
-      description:
-        "Resolved severe production crisis where time-series query latencies degraded dramatically, making manufacturing dashboards unusable. Identified that Elasticsearch's inverted index and JVM garbage collection were unsuitable for high-frequency numeric time-series workload. Executed zero-downtime migration to TimescaleDB using phased approach with dual-write strategy, custom Spark-based historical data backfill, and gradual canary deployment. Achieved substantial query performance improvements, increased write throughput, significantly reduced storage footprint, and eliminated database-induced outages entirely.",
+        "Distributed model training across Spark workers and scheduled jobs on Kubernetes. More models could train in parallel, shortening deployment cycles. Using spot instances and matching resources to each job reduced compute costs.",
     },
     {
       title: "Real-Time Sensor Data at Scale",
       icon: "🧠",
       impact: "Faster anomaly detection",
       description:
-        "Designed dual-schema database architecture resolving conflict between high write throughput from thousands of edge connectors and low read latency for real-time dashboards. Single schema couldn't efficiently serve both workloads. Solution separated data into write-optimized tables (minimal indexing, columnar storage, partitioned by edge connector) and read-optimized tables (aggressive indexing, continuous aggregates, partitioned by sensor), connected via Spark streaming ETL with exactly-once semantics. Achieved substantial write throughput improvements, dramatically reduced query latency, enabled scaling to significantly more concurrent users, and reduced anomaly detection time critical for preventing costly pharmaceutical batch losses.",
+        "Separated incoming sensor writes from dashboard queries so each workload could use its own database schema. Spark kept the two in sync, helping pharmaceutical teams spot anomalies sooner during batch production.",
     },
   ],
   technicalExpertise: {
-    aiAndMl: ["LLM Agents", "MCP", "RAG", "Anthropic Claude", "LangChain", "Milvus", "ChromaDB", "MLflow", "MLOps", "XGBoost", "LightGBM", "scikit-learn"],
-    aiDevTools: ["Claude Code", "GitHub Copilot", "Cursor", "TaskMaster AI", "Ralph Loop", "OpenClaw"],
-    orchestration: ["Apache Airflow", "Apache Kafka", "Redpanda", "Celery", "Luigi", "Redis"],
-    bigData: ["Apache Spark (PySpark)", "Apache Iceberg", "Trino", "Spark Streaming"],
-    data: ["PostgreSQL", "TimescaleDB", "DuckDB", "ElasticSearch", "CubeJS", "GraphQL"],
-    cloud: ["Kubernetes", "Docker", "Helm", "AWS", "Google Cloud", "Azure", "GitHub Actions", "Jenkins", "Daytona"],
-    backend: ["Django", "FastAPI", "Node.js", "Ruby on Rails"],
-    languages: ["Python", "Go", "Scala", "Java", "Ruby", "PHP", "TypeScript"],
-    frontend: ["React", "Redux", "Next.js", "Tailwind CSS"],
-    monitoring: ["Prometheus", "KEDA", "Grafana", "OpenTelemetry", "Langfuse"],
+    "AI and ML": ["LLM Agents", "MCP", "RAG", "LangChain", "Milvus", "ChromaDB", "MLflow", "MLOps", "XGBoost", "LightGBM", "scikit-learn"],
+    "AI development tools": ["Claude Code", "GitHub Copilot", "Cursor", "TaskMaster AI", "Ralph Loop", "OpenClaw"],
+    Orchestration: ["Apache Airflow", "Celery", "Luigi"],
+    Messaging: ["Apache Kafka", "Redpanda"],
+    "Data processing": ["Apache Spark (PySpark)", "Apache Iceberg", "Trino", "Spark Streaming"],
+    "Data stores": ["PostgreSQL", "TimescaleDB", "DuckDB", "Elasticsearch", "Redis"],
+    "Cloud and delivery": ["AWS", "Google Cloud", "Azure", "GitHub Actions", "Jenkins", "Daytona"],
+    "Containers and scaling": ["Kubernetes", "Docker", "Helm", "KEDA"],
+    Backend: ["Django", "FastAPI", "Node.js", "Ruby on Rails", "GraphQL", "CubeJS"],
+    Languages: ["Python", "Go", "Scala", "Java", "Ruby", "PHP", "TypeScript"],
+    Frontend: ["React", "Redux", "Next.js", "Tailwind CSS"],
+    Monitoring: ["Prometheus", "Grafana", "OpenTelemetry", "Langfuse"],
   },
   experience: [
     {
@@ -154,11 +149,11 @@ export const resumeData = {
       company: "onsemi",
       period: "Apr 2026 - Present",
       description:
-        "I lead the architecture and development of an AI-native platform that connects power semiconductor design, simulation and verification in one traceable workflow.",
+        "Lead the architecture and development of an AI-native platform that brings power semiconductor design, simulation and verification into one traceable workflow.",
       achievements: [
-        "Cut layout work for derivative designs from weeks to hours in trials with AI agents that draft, check and revise layouts under engineer supervision",
-        "Helped engineers compare more design options before committing to hardware by automating characterization, simulation and revision comparisons",
-        "Turned specialist layout and verification knowledge into reusable AI skills that engineers can apply to new designs",
+        "Cut layout time for derivative designs from weeks to hours in trials using AI agents to draft, check and revise layouts under engineer supervision",
+        "Automated characterization, simulation and revision comparisons so engineers could evaluate more designs before committing to hardware",
+        "Turned specialist layout and verification methods into reusable AI skills for new designs",
         "Took the platform from concept to production in about six months as part of a small, cross-functional team of software, design, simulation and application engineers",
       ],
     },
@@ -167,36 +162,32 @@ export const resumeData = {
       company: "Quartic.ai",
       period: "May 2024 - Mar 2026",
       description:
-        "Led engineering and technical strategy for Quartic.ai’s AI-powered manufacturing platform.",
+        "Set the technical direction and R&D priorities for Quartic.ai’s AI-powered manufacturing platform.",
       achievements: [
-        "Pioneered AI-assisted development using Claude Code and Cursor agents, reducing cycle time while maintaining production quality",
-        "Led migration to modern stack (Apache Iceberg, TimescaleDB, CubeJS) and resolved critical distributed system bottlenecks",
-        "Drove technical strategy and R&D for the manufacturing platform while supporting business growth and compliance",
-        "Scaled and led distributed engineering teams (30+) across backend, frontend, and DevOps, fostering an ownership culture",
+        "Led more than 30 engineers across backend, frontend and DevOps teams",
+        "Introduced AI-assisted development with Claude Code and Cursor to shorten development cycles while maintaining production quality",
+        "Led the migration to Apache Iceberg, TimescaleDB and CubeJS and resolved performance bottlenecks across distributed services",
       ],
     },
     {
       role: "Technical Architect & Platform Lead",
       company: "Quartic.ai",
       period: "Feb 2020 - May 2024",
-      description: "Architected and executed critical platform transformation initiatives.",
+      description: "Led the transition from a monolith to microservices and built the platform for training and deploying machine learning models.",
       achievements: [
-        "Led critical migration from monolith to scalable microservices, significantly improving resilience and availability",
-        "Implemented high-efficiency PySpark ETL pipelines and comprehensive MLOps platform using Kafka and Spark Streaming",
-        "Scaled engineering team from 5 to 30+ developers, defining requirements and leading technical onboarding",
-        "Orchestrated end-to-end feature delivery and deployment coordination across multiple distributed teams",
+        "Built PySpark pipelines for batch processing and used Kafka and Spark Streaming to process live manufacturing data",
+        "Grew the engineering team from 5 to more than 30 developers and led technical onboarding",
+        "Coordinated feature delivery and deployments across distributed teams",
       ],
     },
     {
       role: "Full Stack Developer",
       company: "Quartic.ai",
       period: "Jul 2017 - Feb 2020",
-      description: "Built core platform capabilities and data engineering infrastructure.",
+      description: "Built frontend and backend features for Quartic.ai’s manufacturing platform.",
       achievements: [
-        "Developed essential platform features for backend and frontend frameworks",
-        "Built data-engineering pipelines, ETL jobs, and package abstraction layers",
-        "Contributed to deployment and testing infrastructure",
-        "Established foundation for scalable, production-ready systems",
+        "Developed data pipelines, batch processing jobs and reusable software components",
+        "Contributed to the testing and deployment infrastructure",
       ],
     },
     {

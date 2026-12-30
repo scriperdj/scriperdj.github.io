@@ -1,45 +1,45 @@
 ---
-title: "It's time to ditch Apache Spark and love Dask"
+title: "Why we chose Dask for streaming model inference"
 date: "2021-06-05"
 category: "Spark"
+summary: "How Graphkit and Dask helped a team scale from about 600 models to thousands on the same 24-core cluster."
 ---
 
-After a long time, I couldn't stop myself from writing this blog. This is not about comparing two of these frameworks but if you are interested in that, Dask is humble enough to include that in their [official documentation](https://docs.dask.org/en/latest/spark.html) as well.  Am just sharing personal opinion from building applications using both of these frameworks.
+It’s been a while since I wrote here, but this project finally got me back to the keyboard. Dask has a [comparison with Spark](https://docs.dask.org/en/latest/spark.html) in its documentation. What I want to share is how both frameworks worked for one particular problem at Quartic.ai.
 
 ![spark_dask](/images/posts/spark_dask.jpg)
 
-##### Spark is great, but...
-At Quartic.ai, we have built multiple jobs using Apache Spark that does ingress, ETL, score models, etc for different kinds of data which are of both streaming & batch nature. Spark's rich set of APIs would make your job easy if you have everything as dataframes & RDDs spread across multiple nodes in cluster. But the problem lies in building the required dataframes just so we can make use of the APIs provided by Spark. This is the time to call
+##### Where Spark worked well
+We used Apache Spark for ingestion, ETL and model scoring across batch and streaming workloads. Once we had the data in distributed DataFrames and RDDs, Spark gave us plenty of ways to work with it. Getting the right data together for each model was the hard part.
 
 ![Dataengineers assemble](/images/posts/avengers.jpg)
 
-We have data streaming at high frequency from multiple IoT sensors. Now imagine building pipeline to serve thousands of machine learning models on top of this data using using Apache Spark. Here is a nice [blog by Conor Murphy](https://databricks.com/blog/2020/05/19/manage-and-scale-machine-learning-models-for-iot-devices.html) where he explains about training & deploying multiple models at scale. This is great, but in practice we don't just deploy one model per device. There can be multiple models for one sensor. And there are also instances where prediction from one model is feature to bunch of other models. Generating streaming datasets for this usecase without introducing skewness to your pipelines requires you to carefully choose the partitioning strategy (whether to use device-id, model-id or something else as partition key to kafka topics). 
+Our IoT sensors produced data at high frequency. [Conor Murphy’s article](https://databricks.com/blog/2020/05/19/manage-and-scale-machine-learning-models-for-iot-devices.html) describes training and deploying models at scale. Our challenge was that one sensor could feed several models, and one model’s prediction could become an input to several others. Should we partition Kafka events by device, by model or by something else? Each choice affected how evenly the work was distributed.
 
-##### Did it work? well...
+##### Where we hit a limit
 
-After undergoing all trouble of building pipelines that performs cleanups, ETLs, denormalizations on data we realized we can't scale beyond a limit without scaling the cluster if we don't want to compromise on batch intervals(which was set to 30sec). And the max no. of models we could deploy in our cluster was also surprisingly small. The max we could serve on a cluster with 24 cores was about 600 models. 
+After building the pipelines for cleaning and denormalizing the data, we could serve about 600 models on our 24-core cluster while keeping the batch interval at 30 seconds.
 
-Our problem was not just ML models, there are custom code written by our platform users that had to be executed on streaming data which may be used as features to multiple ML models. So we have to implement ways to resolve such dependencies as well.  This is not straight forward in Spark. We had to create different pipelines & loopbacks to do this which wasn't really efficient if you are already on resource crunch. 
+Users could also write custom code that produced features for several models. We needed to resolve these dependencies on the fly. We tried connecting multiple pipelines and feeding results back into earlier stages, but that used up resources we could barely spare.
 
 ![pipeline](/images/posts/influx_pipeline.png)
 
 ##### Thinking small
 
-It became clear that if we can build a DAG ourselves, there is scope of avoiding some redundant work. Spark builds DAGs before executing jobs, but we couldn't find any high-level APIs that we could use. We had been using a small python library called [Graphkit](https://github.com/yahoo/graphkit) for some application before. So we wanted to give it a try without thinking a lot on scalability. Graphkit turned out to be great for our problem of resolving dependencies. 
+What if we could describe the dependencies ourselves and avoid repeating work? Spark builds a directed acyclic graph (DAG) before executing a job, but we couldn’t find a high-level interface that gave us the control we wanted. We’d used a small Python library called [Graphkit](https://github.com/yahoo/graphkit) before, so we tried it.
 
 ![graphkit](/images/posts/graphkit.png)
 
-It works for small applications, toy projects/ POCs, scaling this is a challenge. 
+Graphkit solved the dependency problem in our prototype. The next question was how to run that graph across the cluster.
 
-##### Meet the Graphkit on steroids, Dask
+##### A teammate suggested Dask
 
-While brainstorming this approach, my teammate recommended Dask. I always thought it was for processing pandas dataframes at scale which is something that Spark is already good at. But never knew of their other APIs. Dask's [Delayed API](https://docs.dask.org/en/latest/delayed.html) is exactly what we wanted. Not only it allowed us to build the required DAG using low level APIs, the graph can be executed in distributed fashion at scale as well.
+I’d mostly associated Dask with pandas DataFrames. Then a teammate pointed me to the [Delayed API](https://docs.dask.org/en/latest/delayed.html). We could describe our tasks and their dependencies, then distribute the work across the cluster.
 
 ![dask_graph](/images/posts/dask_graph.png)
 
-The API was quite powerful & we were able to quickly build a solution by clubbing Graphkit & Dask to serve thousands on models on the same 24 core cluster that also has the dependencies resolved dynamically. It was so beautiful to see thousands of nodes getting processed in few seconds.
+With Graphkit and Dask together, we served thousands of models on the same 24-core cluster and resolved dependencies dynamically. Watching thousands of nodes in the graph finish in a few seconds was a beautiful sight.
 
 ##### Conclusion
 
-Like I said in beginning, this isn't an one-o-one comparison. But if you had read the comparison doc, you know which one to pick when. There are situations in a startup company where sometimes we try to get the job done using the tools we know or heard as we have to reach the market faster. Though this involves implementing workarounds, it may not always be a best solution. At Quartic, we are always on the lookout to improve our platform and we are glad how Dask worked out for us.
-
+At a startup, it’s tempting to reach for the tool you already know. We kept trying to fit this problem into a familiar pipeline. The breakthrough came when we started thinking about which calculations depended on each other. That’s where Dask worked particularly well for us.

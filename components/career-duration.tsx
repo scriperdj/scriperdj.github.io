@@ -21,7 +21,7 @@ export function CareerDuration({ compact = false }: { compact?: boolean }) {
 export function ProfessionalSummary() {
   return (
     <>
-      Technology leader with <CareerDuration /> architecting enterprise platforms and leading engineering teams.{" "}
+      Distinguished technology leader with <CareerDuration /> architecting enterprise platforms and leading engineering teams.{" "}
       {resumeData.summary}
     </>
   )

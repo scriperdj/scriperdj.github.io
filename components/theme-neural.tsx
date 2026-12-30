@@ -2,22 +2,11 @@
 
 import { useState, useEffect, Suspense } from "react"
 import { CareerDuration, ProfessionalSummary } from "@/components/career-duration"
-import { resumeData } from "@/data/resume"
+import { type BlogPost, resumeData } from "@/data/resume"
 import { Terminal, Cpu, Network, ChevronRight, Command, FileText, ChevronLeft, MessageSquare } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
 import { useSearchParams } from "next/navigation"
-
-interface BlogPost {
-  id?: string | number
-  title: string
-  date: string
-  category: string
-  readTime?: string
-  summary?: string
-  content: string
-  link?: string
-}
 
 interface NeuralThemeProps {
   initialBlogs?: BlogPost[]
@@ -26,7 +15,7 @@ interface NeuralThemeProps {
 }
 
 function NeuralThemeContent({
-  initialBlogs = [],
+  initialBlogs: allBlogs = [],
   initialActiveTab = "overview",
   initialSelectedBlogId = undefined,
 }: NeuralThemeProps) {
@@ -47,15 +36,7 @@ function NeuralThemeContent({
     return () => window.removeEventListener("keydown", closeOnEscape)
   }, [selectedHighlight])
 
-  const ITEMS_PER_PAGE = 2 // Low number to demonstrate pagination with few posts
-
-  const [traitIndex, setTraitIndex] = useState(0)
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setTraitIndex((prev) => (prev + 1) % (resumeData.personalTraits?.length || 1))
-    }, 3000)
-    return () => clearInterval(interval)
-  }, [])
+  const ITEMS_PER_PAGE = 2
 
   useEffect(() => {
     const hasBooted = sessionStorage.getItem("neural_booted")
@@ -86,19 +67,18 @@ function NeuralThemeContent({
     if (initialSelectedBlogId) setSelectedBlog(initialSelectedBlogId)
   }, [tab, initialActiveTab, initialSelectedBlogId])
 
-  const allBlogs = initialBlogs.length > 0 ? initialBlogs : resumeData.blogs || []
   const filteredBlogs =
-    selectedCategory === "ALL" ? allBlogs : allBlogs.filter((blog) => blog.category === selectedCategory)
+    selectedCategory === "ALL" ? allBlogs : allBlogs.filter((blog) => blog.categories.includes(selectedCategory))
 
   const totalPages = Math.ceil(filteredBlogs.length / ITEMS_PER_PAGE)
   const currentBlogs = filteredBlogs.slice((currentPage - 1) * ITEMS_PER_PAGE, currentPage * ITEMS_PER_PAGE)
 
-  const categories = ["ALL", ...Array.from(new Set(allBlogs.map((blog) => blog.category || "Uncategorized")))]
+  const categories = ["ALL", ...Array.from(new Set(allBlogs.flatMap((blog) => blog.categories)))]
 
   const pathMap: Record<string, string> = {
     overview: "~",
     stack: "~/tech_stack",
-    experience: "~/logs",
+    experience: "~/experience",
     blogs: "~/blog_posts",
     endorsements: "~/endorsements",
   }
@@ -114,16 +94,6 @@ function NeuralThemeContent({
       <Icon size={14} />
       <span>{label}</span>
     </Link>
-  )
-
-  const EncryptionMarker = () => (
-    <div className="flex gap-1 mb-2">
-      {[...Array(5)].map((_, i) => (
-        <span key={i} className="text-[10px] text-green-500 opacity-50">
-          *
-        </span>
-      ))}
-    </div>
   )
 
   if (!booted) {
@@ -179,9 +149,6 @@ function NeuralThemeContent({
                 {resumeData.name}
                 <span className="animate-blink inline-block w-3 h-8 md:h-12 bg-green-500 ml-2 align-middle"></span>
               </h1>
-              <p className="text-green-500 text-base sm:text-lg font-bold mb-3">
-                {resumeData.title}
-              </p>
               <p className="text-zinc-400 max-w-2xl"><ProfessionalSummary /></p>
 
               <div className="flex gap-4 mt-6 text-sm flex-wrap">
@@ -232,7 +199,7 @@ function NeuralThemeContent({
         >
           <TabButton id="overview" label="./OVERVIEW" icon={Command} href="/" />
           <TabButton id="stack" label="./TECH_STACK" icon={Cpu} href="/tech-stack" />
-          <TabButton id="experience" label="./LOGS" icon={Network} href="/logs" />
+          <TabButton id="experience" label="./EXPERIENCE" icon={Network} href="/logs" />
           <TabButton id="blogs" label="./BLOG_POSTS" icon={FileText} href="/blogs" />
           <TabButton id="endorsements" label="./ENDORSEMENTS" icon={MessageSquare} href="/endorsements" />
         </div>
@@ -263,8 +230,7 @@ function NeuralThemeContent({
                       </tr>
                     </thead>
                     <tbody>
-                      {/* @ts-ignore - we know personalTraits is now an array of objects */}
-                      {resumeData.personalTraits.map((process: any, i: number) => (
+                      {resumeData.personalTraits.map((process) => (
                         <tr key={process.pid} className="border-b border-zinc-900/50 hover:bg-zinc-900/50">
                           <td className="px-1 py-0.5 text-green-300">{process.pid}</td>
                           <td className="px-1 py-0.5 text-zinc-400">{process.user}</td>
@@ -276,12 +242,6 @@ function NeuralThemeContent({
                       ))}
                     </tbody>
                   </table>
-                  <div className="mt-2 flex gap-2 text-[10px] text-zinc-500">
-                    <span>F1Help</span>
-                    <span>F2Setup</span>
-                    <span>F3Search</span>
-                    <span>F10Quit</span>
-                  </div>
                 </div>
               </div>
               <div className="border border-zinc-800 bg-zinc-900/30 p-6 rounded-sm relative overflow-hidden group">
@@ -313,7 +273,7 @@ function NeuralThemeContent({
               {Object.entries(resumeData.technicalExpertise).map(([category, skills]) => (
                 <div key={category} className="border border-zinc-800 p-4 hover:border-green-500/50 transition-colors">
                   <h4 className="text-green-500 text-xs uppercase mb-3 tracking-wider">
-                    {category.replace(/([A-Z])/g, " $1").trim()}
+                    {category}
                   </h4>
                   <div className="flex flex-wrap gap-2">
                     {skills.map((skill: string) => (
@@ -391,10 +351,6 @@ function NeuralThemeContent({
                     {t.message}
                     <span className="absolute -bottom-4 text-green-500/20 text-2xl">"</span>
                   </div>
-
-                  <div className="mt-4 pt-4 flex justify-end">
-                    <span className="text-[10px] text-green-500/50 font-mono">VERIFIED_ENCRYPTED_MSG</span>
-                  </div>
                 </div>
               ))}
             </div>
@@ -410,10 +366,11 @@ function NeuralThemeContent({
                         <Terminal size={14} />
                         ./CATEGORIES
                       </h3>
-                      <ul className="space-y-1">
+                      <ul className="flex flex-wrap gap-1 md:block md:space-y-1">
                         {categories.map((category) => (
                           <li key={category}>
                             <button
+                              aria-pressed={selectedCategory === category}
                               onClick={() => {
                                 setSelectedCategory(category)
                                 setCurrentPage(1)
@@ -423,7 +380,7 @@ function NeuralThemeContent({
                                 : "border-transparent text-zinc-500 hover:text-zinc-300 hover:pl-4"
                                 }`}
                             >
-                              {selectedCategory === category && <span className="text-green-500 mr-2">›</span>}
+                              {selectedCategory === category && <span aria-hidden="true" className="text-green-500 mr-2">›</span>}
                               {category}
                             </button>
                           </li>
@@ -432,25 +389,20 @@ function NeuralThemeContent({
                     </div>
                   </aside>
 
-                  <div className="flex-1 space-y-6">
+                  <div className="flex-1 min-w-0 space-y-6">
                     {currentBlogs.map((blog) => (
                       <Link
-                        href={`/blogs/${blog.id ||
-                          blog.title
-                            .toLowerCase()
-                            .replace(/[^a-z0-9]+/g, "-")
-                            .replace(/^-|-$/g, "")
-                          }`}
+                        href={`/blogs/${blog.id}`}
                         key={blog.id}
                         className="block border-b border-zinc-800 pb-6 group hover:border-green-500/50 transition-colors"
                       >
-                        <div className="flex justify-between items-start mb-2">
+                        <div className="flex flex-col gap-1 sm:flex-row sm:gap-4 sm:justify-between sm:items-baseline mb-2">
                           <h3 className="text-xl font-bold text-white group-hover:text-green-400 transition-colors">
                             {blog.title}
                           </h3>
-                          <span className="text-xs font-mono text-zinc-500">{blog.date}</span>
+                          <span className="text-xs font-mono text-zinc-400 shrink-0">{blog.date}</span>
                         </div>
-                        <p className="text-zinc-400 mb-3 line-clamp-2">{blog.summary}</p>
+                        <p className="text-zinc-400 mb-3">{blog.summary}</p>
                         <div className="flex items-center gap-2 text-xs font-mono text-green-500">
                           <span>READ_POST</span>
                           <div className="w-0 group-hover:w-4 transition-all h-[1px] bg-green-500"></div>
@@ -461,20 +413,21 @@ function NeuralThemeContent({
 
                     {/* Pagination */}
                     {filteredBlogs.length > ITEMS_PER_PAGE && (
-                      <div className="flex justify-center items-center gap-4 mt-8 text-sm font-mono text-zinc-500">
+                      <div className="flex justify-center items-center gap-2 sm:gap-4 mt-8 text-sm font-mono text-zinc-500">
                         <button
                           onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                           disabled={currentPage === 1}
                           className="flex items-center gap-1 hover:text-green-500 disabled:opacity-50 disabled:hover:text-zinc-500 transition-colors"
                         >
                           <ChevronLeft size={14} />
-                          PREV
+                          <span className="sr-only sm:not-sr-only">PREV</span>
                         </button>
 
-                        <div className="flex gap-2">
+                        <div className="flex flex-wrap justify-center gap-2">
                           {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
                             <button
                               key={page}
+                              aria-current={currentPage === page ? "page" : undefined}
                               onClick={() => setCurrentPage(page)}
                               className={`w-6 h-6 flex items-center justify-center border ${currentPage === page
                                 ? "border-green-500 text-green-500 bg-green-500/10"
@@ -491,7 +444,7 @@ function NeuralThemeContent({
                           disabled={currentPage === totalPages}
                           className="flex items-center gap-1 hover:text-green-500 disabled:opacity-50 disabled:hover:text-zinc-500 transition-colors"
                         >
-                          NEXT
+                          <span className="sr-only sm:not-sr-only">NEXT</span>
                           <ChevronRight size={14} />
                         </button>
                       </div>
@@ -515,12 +468,14 @@ function NeuralThemeContent({
                             ../RETURN_TO_LIST
                           </Link>
 
-                          <div className="flex gap-3 text-xs font-mono text-zinc-500 mb-4">
+                          <div className="flex flex-wrap gap-2 text-xs font-mono text-zinc-400 mb-4">
+                            {blog.categories.map((category) => (
+                              <span key={category} className="border border-zinc-800 px-2 py-1 rounded bg-zinc-900">
+                                {category}
+                              </span>
+                            ))}
                             <span className="border border-zinc-800 px-2 py-1 rounded bg-zinc-900">
-                              {blog.category}
-                            </span>
-                            <span className="border border-zinc-800 px-2 py-1 rounded bg-zinc-900">
-                              {(blog as any).readTime || "5 min read"}
+                              {blog.readTime}
                             </span>
                             <span className="border border-zinc-800 px-2 py-1 rounded bg-zinc-900">{blog.date}</span>
                           </div>
@@ -529,7 +484,7 @@ function NeuralThemeContent({
                         </div>
 
                         <div
-                          className="text-zinc-400 leading-relaxed [&_h1]:text-3xl [&_h1]:font-bold [&_h1]:text-white [&_h1]:mt-12 [&_h1]:mb-6 [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:text-white [&_h2]:mt-10 [&_h2]:mb-4 [&_h2]:border-b [&_h2]:border-zinc-800 [&_h2]:pb-2 [&_h3]:text-xl [&_h3]:font-bold [&_h3]:text-green-400 [&_h3]:mt-8 [&_h3]:mb-3 [&_h4]:text-lg [&_h4]:font-bold [&_h4]:text-zinc-200 [&_h4]:mt-6 [&_h4]:mb-2 [&_p]:mb-6 [&_p]:leading-7 [&_strong]:text-white [&_strong]:font-bold [&_em]:italic [&_em]:text-zinc-300 [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:mb-6 [&_ul_li]:mb-2 [&_ol]:list-decimal [&_ol]:pl-6 [&_ol]:mb-6 [&_ol_li]:mb-2 [&_li_p]:mb-2 [&_a]:text-green-400 [&_a]:underline [&_a]:decoration-green-500/30 [&_a]:underline-offset-4 [&_a]:transition-colors hover:[&_a]:decoration-green-500 hover:[&_a]:text-green-300 [&_blockquote]:border-l-4 [&_blockquote]:border-green-500/50 [&_blockquote]:pl-6 [&_blockquote]:italic [&_blockquote]:text-zinc-500 [&_blockquote]:my-8 [&_pre]:bg-[#1e1e1e] [&_pre]:border [&_pre]:border-zinc-800 [&_pre]:p-5 [&_pre]:rounded-sm [&_pre]:overflow-x-auto [&_pre]:mb-8 [&_pre]:font-mono [&_pre]:text-sm [&_pre]:leading-relaxed [&_pre_code]:bg-transparent [&_pre_code]:text-zinc-300 [&_pre_code]:p-0 [&_:not(pre)>code]:bg-zinc-900 [&_:not(pre)>code]:text-green-400 [&_:not(pre)>code]:px-1.5 [&_:not(pre)>code]:py-0.5 [&_:not(pre)>code]:rounded-sm [&_:not(pre)>code]:font-mono [&_:not(pre)>code]:text-sm [&_:not(pre)>code]:border [&_:not(pre)>code]:border-zinc-800 [&_img]:rounded-sm [&_img]:border [&_img]:border-zinc-800 [&_img]:my-8 [&_img]:max-w-full [&_table]:w-full [&_table]:border-collapse [&_table]:my-8 [&_table]:text-sm [&_th]:border-b [&_th]:border-zinc-700 [&_th]:text-left [&_th]:py-3 [&_th]:text-white [&_td]:border-b [&_td]:border-zinc-800 [&_td]:py-3 [&_td]:text-zinc-400"
+                          className="text-zinc-400 leading-relaxed wrap-anywhere [&_h5]:font-bold [&_h5]:text-white [&_h5]:mt-6 [&_h5]:mb-2 [&_h1]:text-3xl [&_h1]:font-bold [&_h1]:text-white [&_h1]:mt-12 [&_h1]:mb-6 [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:text-white [&_h2]:mt-10 [&_h2]:mb-4 [&_h2]:border-b [&_h2]:border-zinc-800 [&_h2]:pb-2 [&_h3]:text-xl [&_h3]:font-bold [&_h3]:text-green-400 [&_h3]:mt-8 [&_h3]:mb-3 [&_h4]:text-lg [&_h4]:font-bold [&_h4]:text-zinc-200 [&_h4]:mt-6 [&_h4]:mb-2 [&_p]:mb-6 [&_p]:leading-7 [&_strong]:text-white [&_strong]:font-bold [&_em]:italic [&_em]:text-zinc-300 [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:mb-6 [&_ul_li]:mb-2 [&_ol]:list-decimal [&_ol]:pl-6 [&_ol]:mb-6 [&_ol_li]:mb-2 [&_li_p]:mb-2 [&_a]:text-green-400 [&_a]:underline [&_a]:decoration-green-500/30 [&_a]:underline-offset-4 [&_a]:transition-colors hover:[&_a]:decoration-green-500 hover:[&_a]:text-green-300 [&_blockquote]:border-l-4 [&_blockquote]:border-green-500/50 [&_blockquote]:pl-6 [&_blockquote]:italic [&_blockquote]:text-zinc-500 [&_blockquote]:my-8 [&_pre]:bg-[#1e1e1e] [&_pre]:border [&_pre]:border-zinc-800 [&_pre]:p-5 [&_pre]:rounded-sm [&_pre]:overflow-x-auto [&_pre]:mb-8 [&_pre]:font-mono [&_pre]:text-sm [&_pre]:leading-relaxed [&_pre_code]:bg-transparent [&_pre_code]:text-zinc-300 [&_pre_code]:p-0 [&_:not(pre)>code]:bg-zinc-900 [&_:not(pre)>code]:text-green-400 [&_:not(pre)>code]:px-1.5 [&_:not(pre)>code]:py-0.5 [&_:not(pre)>code]:rounded-sm [&_:not(pre)>code]:font-mono [&_:not(pre)>code]:text-sm [&_:not(pre)>code]:border [&_:not(pre)>code]:border-zinc-800 [&_img]:rounded-sm [&_img]:border [&_img]:border-zinc-800 [&_img]:my-8 [&_img]:max-w-full [&_table]:w-full [&_table]:border-collapse [&_table]:my-8 [&_table]:text-sm [&_th]:border-b [&_th]:border-zinc-700 [&_th]:text-left [&_th]:py-3 [&_th]:text-white [&_td]:border-b [&_td]:border-zinc-800 [&_td]:py-3 [&_td]:text-zinc-400"
                           dangerouslySetInnerHTML={{ __html: blog.content || "" }}
                         />
 

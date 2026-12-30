@@ -18,9 +18,9 @@ export default function ResumePage() {
         }
       `}</style>
 
-      <div className="max-w-4xl mx-auto bg-zinc-900/50 border border-zinc-800 p-6 md:p-12 shadow-2xl print:shadow-none print:border-none print:bg-white print:p-0">
+      <div className="max-w-4xl mx-auto print:flex print:flex-col bg-zinc-900/50 border border-zinc-800 p-6 md:p-12 shadow-2xl print:shadow-none print:border-none print:bg-white print:p-0">
         {/* Header */}
-        <header className="border-b-2 border-zinc-800 print:border-black mb-6 pb-6 print:mb-3 print:pb-3 flex flex-col-reverse sm:flex-row print:flex-row justify-between items-start gap-6">
+        <header className="border-b-2 border-zinc-800 print:border-black mb-6 pb-6 print:mb-5 print:pb-5 flex flex-col-reverse sm:flex-row print:flex-row justify-between items-start gap-6">
           <div className="flex-1">
             <h1 className="text-3xl md:text-5xl print:text-3xl font-bold text-white print:text-black mb-2 tracking-tight">
               {resumeData.name}
@@ -76,19 +76,19 @@ export default function ResumePage() {
             <span className="w-2 h-2 bg-green-500 print:bg-black rounded-full"></span>
             Key Achievements
           </h3>
-          <div className="space-y-3 print:space-y-2">
+          <div className="space-y-3 print:space-y-4">
             {resumeData.experienceHighlights?.map((highlight, i) => (
               <div key={i} className="break-inside-avoid">
                 <div className="flex flex-col md:flex-row print:flex-row md:items-baseline justify-between gap-1 md:gap-4 mb-0.5">
                   <h4 className="text-sm font-bold text-white print:text-black">
-                    <span className="mr-2">{highlight.icon}</span>
+                    <span className="mr-2 print:hidden">{highlight.icon}</span>
                     {highlight.title}
                   </h4>
                   <span className="text-xs text-green-500 print:text-zinc-600 font-medium md:max-w-[40%] md:text-right print:text-right">
                     {highlight.impact}
                   </span>
                 </div>
-                <p className="text-xs text-zinc-400 print:text-zinc-700 leading-relaxed">
+                <p className="text-xs text-zinc-400 print:text-zinc-700 print:text-sm leading-relaxed">
                   {highlight.description}
                 </p>
               </div>
@@ -96,28 +96,28 @@ export default function ResumePage() {
           </div>
         </section>
         {/* Experience */}
-        <section className="mb-6 print:mb-3 print:break-before-page">
+        <section className="mb-6 print:mb-0 print:order-last print:break-before-page">
           <h3 className="text-green-500 print:text-black font-bold uppercase tracking-wider mb-4 print:mb-1 flex items-center gap-2">
             <span className="w-2 h-2 bg-green-500 print:bg-black rounded-full"></span>
             Professional Experience
           </h3>
-          <div className="space-y-6 print:space-y-2">
+          <div className="space-y-6 print:space-y-4">
             {resumeData.experience.map((exp, i) => (
               <div key={i} className="relative break-inside-avoid">
                 <div className="flex flex-col sm:flex-row print:flex-row justify-between items-baseline mb-1 print:mb-0">
                   <div className="print:flex print:items-baseline print:gap-2">
-                    <h4 className="text-base print:text-sm font-bold text-white print:text-black">{exp.role}</h4>
+                    <h4 className="text-base print:text-[15px] font-bold text-white print:text-black">{exp.role}</h4>
                     <p className="text-green-500 print:text-black font-medium text-sm">{exp.company}</p>
                   </div>
                   <span className="text-sm text-zinc-500 print:text-zinc-600 font-medium shrink-0">
                     {exp.period}
                   </span>
                 </div>
-                <p className="text-zinc-400 print:text-zinc-700 mb-2 print:mb-0.5 italic text-xs">{exp.description}</p>
+                <p className="text-zinc-400 print:text-zinc-700 mb-2 print:mb-1 italic text-xs print:text-[13px]">{exp.description}</p>
                 {exp.achievements && (
-                  <ul className="space-y-1 print:space-y-0">
+                  <ul className="space-y-1 print:space-y-0.5">
                     {exp.achievements.map((ach, j) => (
-                      <li key={j} className="text-xs text-zinc-300 print:text-zinc-800 flex items-start gap-2">
+                      <li key={j} className="text-xs print:text-[13px] text-zinc-300 print:text-zinc-800 flex items-start gap-2">
                         <span className="text-zinc-600 print:text-zinc-400 mt-0.5 print:mt-0">•</span>
                         <span>{ach}</span>
                       </li>
@@ -138,7 +138,7 @@ export default function ResumePage() {
             {Object.entries(resumeData.technicalExpertise).map(([category, skills]) => (
               <div key={category} className="print:text-[11px] print:leading-tight">
                 <h4 className="text-xs font-bold text-zinc-500 print:text-zinc-600 uppercase mb-1 print:inline print:mr-2 print:text-[11px]">
-                  {category.replace(/([A-Z])/g, " $1").trim()}
+                  {category}
                 </h4>
                 <span className="block text-[11px] leading-relaxed text-zinc-300 print:inline print:leading-tight print:text-zinc-800">
                   {skills.join(" / ")}

@@ -1,48 +1,48 @@
 ---
-title: "Settingup environment for test driven development(TDD) of client side javascript using Mocha, Karma and Watchify"
+title: "Setting up test-driven development for JavaScript with Mocha, Karma and Watchify"
 date: "2017-04-08"
-categories: ["Javascript"]
+categories: ["JavaScript"]
+summary: "Run JavaScript tests in real browsers, connect a phone to the test runner and rerun tests as files change."
 ---
 
-Developing Javascript application is a breeze. It has no strict type checks (loose typing), vast libraries to use from, no need of setting up development environment, can run anywhere, and more and more. But things could get messy pretty soon if you are constantly deveolping it adding logics day by day.   
+Getting a JavaScript app started is easy. Keeping it working as the logic grows is where I’ve found automated tests earn their keep.
 
-Very soon, the application grows ugly and maintaining it becomes painful task. Here is a great tutorial on [setting up client side javascript project using gulp](https://fluxusfrequency.github.io/blog/2015/02/04/setting-up-a-client-side-javascript-project-with-gulp-and-browserify/).
+For the initial setup, I used this [guide to building a client-side JavaScript project with Gulp and Browserify](https://fluxusfrequency.github.io/blog/2015/02/04/setting-up-a-client-side-javascript-project-with-gulp-and-browserify/).
 
-##### Javascript Unit testing
+##### JavaScript unit tests
 
-There are multiple testing frameworks out there and I prefer [Mocha](http://mochajs.org/) and [Chai](http://chaijs.com) as I feel its more expressive.
+I like [Mocha](http://mochajs.org/) and [Chai](http://chaijs.com) because the tests read naturally.
 
-Below is a simple function to generate object with query string of given url. Check out the [source code](https://github.com/scriperdj/Javascript-automated-unit-testing-with-browsers/blob/master/src/helpers.js) for implementation.
+My example uses a [helper function](https://github.com/scriperdj/Javascript-automated-unit-testing-with-browsers/blob/master/src/helpers.js) that takes a URL and converts its query string into an object.
 
-And a simple test case for it - [view test](https://github.com/scriperdj/Javascript-automated-unit-testing-with-browsers/blob/master/test/helpers.test.js)
+Here’s the [test for that helper](https://github.com/scriperdj/Javascript-automated-unit-testing-with-browsers/blob/master/test/helpers.test.js).
 
-You can run this test with Mocha with below command:
+Run the test with Mocha.
 
 ```bash
 $ mocha --compilers js:babel-core/register
 ```
 
-But client side javascript involves Dom. You could very well install [jsdom-global](https://github.com/rstacruz/jsdom-global) to solve document dependencies in your functions and test them. Thats ok, but what if we want to test using real browsers & multiple devices?
+What happens when a function needs the DOM? [jsdom-global](https://github.com/rstacruz/jsdom-global) can supply a document for a unit test. I also wanted to run the tests in real browsers on several devices.
 
-##### Real browser testing using karma
+##### Testing in real browsers with Karma
 
-[Karma](http://karma-runner.github.io/1.0/index.html) is a test runner which runs the test cases in real browsers and across devices. Sounds awesome doesn't it? Setting it up is also straight forward which is very well explained in their main website.
+[Karma](http://karma-runner.github.io/1.0/index.html) runs the same tests across browsers and devices.
 
-After installing & configuring, you can install the [browser launchers](http://karma-runner.github.io/1.0/config/browsers.html) you need and update the config file.
+After setting up Karma, install the [browser launchers](http://karma-runner.github.io/1.0/config/browsers.html) you need and update the configuration file.
 
-Now run the command to start karma, It will open the configured browsers and execute the test cases in all.
+This command starts Karma, opens the configured browsers and runs the tests once.
 
 ```bash
 $ ./node_modules/.bin/karma start karma.conf.js --log-level debug --single-run
 ```
 
-##### Connect multiple devices & auto execute test cases when code changes
+##### Connecting devices and rerunning tests on changes
 
-The cool part about Karma is that, you could start it and add any device to it and the test cases gets autmatically executed for that device. You can see below, I added my Android phone to the running test just by opening the url in my mobile browser.
+With Karma running in watch mode, I added my Android phone by opening the test runner’s URL in its browser. The tests ran on the phone as soon as it connected.
 
 ![Karma Testing](/images/posts/karma-testing.gif)
 
-Set *autoWatch: true* in ***karma.config.js*** file to allow test cases execution whenever the files change. Also, you could debug the code by adding a line ***debugger*** to four function & open Developer tools in your browser to start debugger. Exciting right? Go ahead & try for yourself.
+Set `autoWatch: true` in the Karma configuration to rerun the tests whenever a file changes. To step through a function, add a `debugger` statement and open the browser’s developer tools.
 
-Have setup [boilerplate in Git repo](https://github.com/scriperdj/Javascript-automated-unit-testing-with-browsers) with some Gulp tasks to get you started.
-
+I put the [starter project and Gulp tasks on GitHub](https://github.com/scriperdj/Javascript-automated-unit-testing-with-browsers).
